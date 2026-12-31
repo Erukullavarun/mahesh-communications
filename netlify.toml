@@ -1,0 +1,10 @@
+[build]
+  command = "node scripts/build-static.cjs"
+  publish = "dist"
+
+[build.environment]
+  MAHESH_SUPABASE_URL = "https://rvjctnyeqjruagyjcqia.supabase.co"
+  MAHESH_PUBLIC_ORIGIN = "https://maheshcommunications.in"
+
+[context.production.environment]
+  MAHESH_INDEXABLE = "yes"

@@ -1,0 +1,21 @@
+{
+  "name": "mahesh-communications",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13.0 <25"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test live-workflow.test.js edge-workflow.test.mjs image-workflow.test.js",
+    "test:legacy": "node --test workflow.test.js",
+    "build:supabase": "node scripts/build-supabase.cjs",
+    "build:static": "node scripts/build-static.cjs"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3"
+  }
+}

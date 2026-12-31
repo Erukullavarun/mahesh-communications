@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Customer Demo Sign In | Mahesh Communications</title>
+<link rel="stylesheet" href="/preview-login.css">
+<script src="/preview-login.js" defer></script>
+</head>
+<body>
+<main class="layout">
+  <section class="brand-panel" aria-label="Mahesh Communications">
+    <div class="brand"><img src="logo.png" alt="Mahesh Communications logo" width="108" height="76"><span>Mahesh<br>Communications</span></div>
+    <div class="intro"><span class="tag">Customer preview</span><h1>Online services,<br>made simple.</h1><p>Explore service enquiries, document checklists and order tracking in our testing environment.</p></div>
+    <div class="location">Madhura Nagar, Vijayawada</div>
+  </section>
+  <section class="sign-in">
+    <div class="card">
+      <h2 id="heading">Customer demo sign in</h2>
+      <p class="muted">Use your preview login to continue to the customer website.</p>
+      <form id="preview-form" aria-labelledby="heading" method="post" action="/api/preview/login">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="preview" autocomplete="username" required maxlength="40" autocapitalize="none" spellcheck="false">
+        <label for="password">Preview password</label>
+        <div class="password-row"><input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256"><button id="toggle" type="button" aria-controls="password" aria-pressed="false">Show</button></div>
+        <button id="submit" class="primary" type="submit">Sign in to customer demo</button>
+        <p id="status" role="status" aria-live="polite"></p>
+      </form>
+      <aside><strong>Testing only</strong><p>Use fictional information. Real documents and payments are disabled; test records may be erased.</p></aside>
+      <p class="staff">Staff member? <a href="/admin">Open admin panel</a></p>
+      <noscript><p>JavaScript is required for this preview sign-in.</p></noscript>
+    </div>
+  </section>
+</main>
+</body>
+</html>

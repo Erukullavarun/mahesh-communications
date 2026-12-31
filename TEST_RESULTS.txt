@@ -1,0 +1,24 @@
+Mahesh Communications — verified PNG release, December 31, 2026
+
+Automated release suites: 3 passed, 0 failed.
+1. Persistent PostgreSQL customer enquiry, admin/staff roles, notification read state, PDF export, restart persistence.
+2. Private-schema Supabase Edge Fetch adapter: RLS, admin-only bell/PDF and staff restrictions.
+3. Extracted source: image paths, catalog rendering logic, 11 PNG signatures, embedded artwork, all image HTTP routes and page references.
+
+Image verification:
+- All eleven original WebP files preserved.
+- All eleven PNG versions pixel-identical to decoded WebP originals.
+- Fixed root-relative service and WhatsApp image paths.
+- All public image paths resolve and return appropriate image MIME types.
+
+Live Supabase API end-to-end:
+- Admin login — PASS
+- Real fictional enquiry submission — PASS
+- Customer tracking — PASS
+- Enquiry notification visible in admin — PASS
+- Stored client details and prepared checklist — PASS
+- Enquiry present in the downloaded PDF — PASS
+- Mark notification read and clear unread badge — PASS
+- Deleted only the fictional test enquiry and its notification-read marker; verified zero remaining test records.
+
+The actual hosted frontend/custom domain and mobile/desktop browser visuals require final QA after publication. The cloud browser could not open the local test server; no claim of a completed visual device test. The old historical preview suite has stale expectations from the original source. The three release suites above and real Supabase API workflow passed. No real customer or payment information was used in the test.

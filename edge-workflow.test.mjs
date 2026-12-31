@@ -1,0 +1,33 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {createApp} from './supabase/functions/mahesh-api/core.mjs';
+import {edgeHandler} from './supabase/functions/mahesh-api/adapter.mjs';
+const require=createRequire(import.meta.url),{PGlite}=require('@electric-sql/pglite');
+test('Supabase private schema, owner-only bell and role-restricted Edge adapter',async t=>{
+ const pg=new PGlite();t.after(()=>pg.close());
+ await pg.exec('CREATE ROLE anon; CREATE ROLE authenticated;');
+ await pg.exec(fs.readFileSync(new URL('./supabase/schema.sql',import.meta.url),'utf8'));
+ await pg.exec(fs.readFileSync(new URL('./supabase/runtime-role.sql',import.meta.url),'utf8'));
+ await pg.exec('SET ROLE anon');await assert.rejects(pg.query('SELECT * FROM mahesh.mc_enquiries'));await pg.exec('RESET ROLE; SET ROLE mahesh_api;');
+ const tables=/\bmc_(users|sessions|limits|services|enquiries|logs|notification_reads)\b/g;
+ const db={query:(s,values=[])=>pg.query(s.replace(tables,'mahesh.$&'),values),exec:()=>{throw Error('Runtime cannot change schema');}};
+ const ownerPassword=crypto.randomBytes(32).toString('hex'),staffPassword=crypto.randomBytes(32).toString('hex'),origin='https://frontend.example.test';
+ const app=edgeHandler(await createApp({db,origin,ownerPassword,staffPassword,secure:true,schemaPrepared:true,apiOnly:true}));
+ const call=(route,data,session)=>app(new Request('https://supabase.example.test/functions/v1/mahesh-api'+route,{method:data?'POST':'GET',headers:{...(data?{'content-type':'application/json','origin':origin}:{}),...(session?{cookie:session.cookie,'x-csrf-token':session.csrf}:{})},body:data?JSON.stringify(data):undefined}));
+ async function login(username,password){const r=await call('/api/login',{username,password});assert.equal(r.status,200,await r.clone().text());const cookie=r.headers.get('set-cookie');assert.match(cookie,/HttpOnly; SameSite=Strict; Path=\/; Secure/);return {cookie:cookie.split(';')[0],...(await r.json())};}
+ const owner=await login('admin',ownerPassword),staff=await login('staff1',staffPassword);
+ assert.equal((await call('/api/admin/notifications')).status,401);assert.equal((await call('/api/admin/notifications',null,staff)).status,403);
+ const payload={name:'Fictional Test',mobile:'6000000000',service:'Aadhaar Card Assistance',application_type:'Address update',category:'',quantity:'1',fulfilment:'Shop pickup',prepared:[],consent:'yes',request_id:crypto.randomBytes(32).toString('hex'),token:crypto.randomBytes(32).toString('hex')};
+ const create=await call('/api/enquiry',payload);assert.equal(create.status,200,await create.clone().text());const e=await create.json();
+ const notification=await (await call('/api/admin/notifications',null,owner)).json();
+ assert.equal(notification.count,1);assert.equal(notification.notifications[0].tracking_id,e.trackingId);assert.equal(notification.notifications[0].name,payload.name);
+ assert.equal((await call('/api/admin/notification-read',{id:notification.notifications[0].id},owner)).status,200);
+ assert.equal((await (await call('/api/admin/notifications',null,owner)).json()).count,0);
+ const pdf=await call('/api/admin/enquiries-pdf',null,owner);assert.equal(pdf.status,200);assert.match(await pdf.text(),/%PDF-1.4/);assert.equal((await call('/api/admin/enquiries-pdf',null,staff)).status,403);
+ assert.equal((await call('/api/admin/dashboard',null,staff)).status,200);
+ assert.equal((await call('/index.html')).status,404);
+ await assert.rejects(pg.query('CREATE TABLE mahesh.arbitrary(id integer)'));
+});
