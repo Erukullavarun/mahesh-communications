@@ -1,0 +1,4 @@
+project_id = "mahesh-communications"
+[functions.mahesh-api]
+verify_jwt = false
+entrypoint = "./functions/mahesh-api/index.ts"

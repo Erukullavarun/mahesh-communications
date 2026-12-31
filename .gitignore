@@ -1,9 +1,24 @@
 data/
 .env
 .env.*
+!.env.example
 node_modules/
 *.sqlite*
 dist/
 backups/
 *.dump
 *.dump.enc
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local CLI state
+.netlify/
+supabase/.temp/
+supabase/.branches/
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
